@@ -1,0 +1,291 @@
+@page "/journeys/{JourneySlug}/milestones/{MilestoneSlug}/notes"
+@using HeartJourney.Core.Features.Milestone
+@using HeartJourney.Core.Services.Interfaces
+@using HeartJourneyWeb.Components
+@using HeartJourneyWeb.Services.Auth
+@using HeartJourneyWeb.Services.MilestoneNotes
+@implements IDisposable
+@inject IContentRepository ContentRepository
+@inject IMilestoneNoteService NoteService
+@inject IAuthService AuthService
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Notes — @(_milestone?.Title ?? "Milestone")</PageTitle>
+<NavigationLock ConfirmExternalNavigation="@(HasUnsavedChanges || _isBusy)"
+                OnBeforeInternalNavigation="BeforeNavigationAsync" />
+
+<section class="notes-shell @($"milestone-{MilestoneSlug.ToLowerInvariant()}")">
+    <a class="back-link" href="@MilestoneUrl">← Back to milestone</a>
+    <header>
+        <p class="eyebrow">@(_milestone?.Title ?? "Milestone")</p>
+        <h1>Notes</h1>
+        <p>Capture thoughts, experiences, and moments of growth from your journey.</p>
+    </header>
+
+    @if (_isLoading)
+    {
+        <JourneyLoader Message="Loading your notes..." />
+    }
+    else if (_loadError is not null)
+    {
+        <div class="error-card" role="alert">
+            <p>@_loadError</p>
+            <button type="button" @onclick="LoadAsync">Try again</button>
+        </div>
+    }
+    else if (_milestone is null)
+    {
+        <p>Milestone not found.</p>
+    }
+    else
+    {
+        <section class="editor-card" aria-labelledby="editor-heading">
+            <h2 id="editor-heading">@(_editingId is null ? "Write a note" : "Edit note")</h2>
+            <p>Your notes are saved to your account and kept when you restart a milestone.</p>
+            <form @onsubmit="SaveAsync" @onsubmit:preventDefault>
+                <fieldset disabled="@_isBusy">
+                    <legend class="visually-hidden">Note details</legend>
+                    <label for="note-title">Title <span>(optional)</span></label>
+                    <input id="note-title" @ref="_titleInput" type="text" maxlength="@SaveMilestoneNoteRequest.MaxTitleLength"
+                           @bind="_title" @bind:event="oninput" />
+
+                    <label for="note-body">Your note</label>
+                    <textarea id="note-body" rows="9" required
+                              maxlength="@SaveMilestoneNoteRequest.MaxBodyLength"
+                              aria-describedby="note-length"
+                              @bind="_body" @bind:event="oninput"></textarea>
+                    <p id="note-length" class="character-count">@(_body.Length.ToString("N0")) / @(SaveMilestoneNoteRequest.MaxBodyLength.ToString("N0")) characters</p>
+
+                    <div class="actions">
+                        <button type="submit" class="primary-button" disabled="@(!HasUnsavedChanges || string.IsNullOrWhiteSpace(_body))">
+                            @(_isSaving ? "Saving..." : "Save Note")
+                        </button>
+                        @if (_editingId is not null || HasUnsavedChanges)
+                        {
+                            <button type="button" @onclick="CancelEditAsync">Cancel</button>
+                        }
+                    </div>
+                </fieldset>
+            </form>
+        </section>
+
+        <p role="status" aria-live="polite">@_status</p>
+        @if (_error is not null)
+        {
+            <p class="error-card" role="alert">@_error</p>
+        }
+
+        <section class="saved-notes" aria-labelledby="saved-heading">
+            <h2 id="saved-heading">Your notes (@_notes.Count)</h2>
+            @if (_notes.Count == 0)
+            {
+                <p>No notes yet. Write your first entry above.</p>
+            }
+            @foreach (var note in _notes)
+            {
+                <article class="note-card" @key="note.Id">
+                    <h3>@(note.Title ?? "Untitled note")</h3>
+                    <p class="note-date">
+                        Written <time datetime="@note.CreatedAt.ToString("O")">@note.CreatedAt.ToLocalTime().ToString("g")</time>
+                        @if (note.UpdatedAt > note.CreatedAt)
+                        {
+                            <span> · Edited <time datetime="@note.UpdatedAt.ToString("O")">@note.UpdatedAt.ToLocalTime().ToString("g")</time></span>
+                        }
+                    </p>
+                    <p class="note-body">@note.Body</p>
+                    <div class="actions">
+                        <button type="button" disabled="@_isBusy" @onclick="() => EditAsync(note)"
+                                aria-label="@($"Edit {note.Title ?? "untitled note"}")">Edit</button>
+                        <button type="button" class="delete-button" disabled="@_isBusy" @onclick="() => DeleteAsync(note)"
+                                aria-label="@($"Delete {note.Title ?? "untitled note"}")">Delete</button>
+                    </div>
+                </article>
+            }
+        </section>
+    }
+</section>
+
+@code {
+    [Parameter] public string JourneySlug { get; set; } = string.Empty;
+    [Parameter] public string MilestoneSlug { get; set; } = string.Empty;
+
+    private readonly CancellationTokenSource _lifetime = new();
+    private MilestoneDetailView? _milestone;
+    private List<MilestoneNoteRecord> _notes = [];
+    private bool _isLoading = true;
+    private bool _isBusy;
+    private bool _isSaving;
+    private string? _loadError;
+    private string? _error;
+    private string? _status;
+    private Guid? _editingId;
+    private string _title = string.Empty;
+    private string _body = string.Empty;
+    private string _originalTitle = string.Empty;
+    private string _originalBody = string.Empty;
+    private int _loadVersion;
+    private ElementReference _titleInput;
+    private bool _focusEditor;
+    private (string Journey, string Milestone)? _loadedRoute;
+
+    private bool HasUnsavedChanges => _title != _originalTitle || _body != _originalBody;
+    private string MilestoneUrl => $"/journeys/{Uri.EscapeDataString(JourneySlug)}/milestones/{Uri.EscapeDataString(MilestoneSlug)}";
+
+    protected override Task OnParametersSetAsync()
+    {
+        var route = (JourneySlug, MilestoneSlug);
+        // Parent renders must not reload the page and discard a draft.
+        if (_loadedRoute == route) return Task.CompletedTask;
+        _loadedRoute = route;
+        return LoadAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusEditor)
+        {
+            _focusEditor = false;
+            await _titleInput.FocusAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        var version = ++_loadVersion;
+        _isLoading = true;
+        _loadError = null;
+        _error = _status = null;
+        _milestone = null;
+        _notes = [];
+        ResetEditor();
+        try
+        {
+            await AuthService.InitializeAsync();
+            if (!AuthService.IsSignedIn)
+            {
+                Navigation.NavigateTo($"/auth?returnUrl={Uri.EscapeDataString(MilestoneUrl + "/notes")}");
+                return;
+            }
+
+            var milestone = await ContentRepository.GetMilestoneDetailBySlugsAsync(JourneySlug, MilestoneSlug);
+            if (version != _loadVersion || _lifetime.IsCancellationRequested) return;
+            if (milestone is null) return;
+            var notes = await NoteService.GetNotesForMilestoneAsync(JourneySlug, MilestoneSlug, _lifetime.Token);
+            if (version != _loadVersion || _lifetime.IsCancellationRequested) return;
+            _milestone = milestone;
+            _notes = notes.ToList();
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
+        catch (Exception)
+        {
+            if (version == _loadVersion)
+                _loadError = "Your notes could not be loaded. Please try again.";
+        }
+        finally
+        {
+            if (version == _loadVersion) _isLoading = false;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_isBusy || !HasUnsavedChanges) return;
+        if (string.IsNullOrWhiteSpace(_body))
+        {
+            _error = "Write a note before saving.";
+            return;
+        }
+        _isBusy = _isSaving = true;
+        _error = _status = null;
+        try
+        {
+            var saved = await NoteService.SaveNoteAsync(new SaveMilestoneNoteRequest
+            {
+                Id = _editingId,
+                JourneySlug = JourneySlug,
+                MilestoneSlug = MilestoneSlug,
+                Title = _title,
+                Body = _body
+            }, _lifetime.Token);
+            _notes.RemoveAll(note => note.Id == saved.Id);
+            _notes.Add(saved);
+            _notes = _notes.OrderByDescending(note => note.CreatedAt).ThenByDescending(note => note.Id).ToList();
+            ResetEditor();
+            _status = "Note saved.";
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
+        catch (Exception)
+        {
+            _error = "Your note could not be saved. Your text is still here. Please try again.";
+        }
+        finally { _isBusy = _isSaving = false; }
+    }
+
+    private async Task EditAsync(MilestoneNoteRecord note)
+    {
+        if (_isBusy || !await ConfirmDiscardAsync()) return;
+        _editingId = note.Id;
+        _title = _originalTitle = note.Title ?? string.Empty;
+        _body = _originalBody = note.Body;
+        _error = _status = null;
+        _focusEditor = true;
+    }
+
+    private async Task CancelEditAsync()
+    {
+        if (_isBusy || !await ConfirmDiscardAsync()) return;
+        ResetEditor();
+        _error = _status = null;
+    }
+
+    private async Task DeleteAsync(MilestoneNoteRecord note)
+    {
+        if (_isBusy) return;
+        _isBusy = true;
+        _error = _status = null;
+        try
+        {
+            var message = _editingId == note.Id && HasUnsavedChanges
+                ? "Delete this note and discard your unsaved edits? This cannot be undone."
+                : "Delete this note? This cannot be undone.";
+            if (!await JSRuntime.InvokeAsync<bool>("confirm", message)) return;
+            await NoteService.DeleteNoteAsync(JourneySlug, MilestoneSlug, note.Id, _lifetime.Token);
+            _notes.RemoveAll(item => item.Id == note.Id);
+            if (_editingId == note.Id) ResetEditor();
+            _status = "Note deleted.";
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
+        catch (Exception) { _error = "Your note could not be deleted. Please try again."; }
+        finally { _isBusy = false; }
+    }
+
+    private void ResetEditor()
+    {
+        _editingId = null;
+        _title = _originalTitle = string.Empty;
+        _body = _originalBody = string.Empty;
+    }
+
+    private async Task<bool> ConfirmDiscardAsync() => !HasUnsavedChanges ||
+        await JSRuntime.InvokeAsync<bool>("confirm", "Discard your unsaved note changes?");
+
+    private async Task BeforeNavigationAsync(LocationChangingContext context)
+    {
+        if (_isBusy)
+        {
+            context.PreventNavigation();
+            _status = "Please wait for your note to finish saving or deleting.";
+        }
+        else if (!await ConfirmDiscardAsync())
+        {
+            context.PreventNavigation();
+        }
+    }
+
+    public void Dispose()
+    {
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
+}

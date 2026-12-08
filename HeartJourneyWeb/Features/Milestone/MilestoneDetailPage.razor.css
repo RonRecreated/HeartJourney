@@ -342,30 +342,45 @@
     color: var(--color-text);
 }
 
-.review-intro-link {
-    display: inline-flex;
-    align-items: center;
+.milestone-tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin: 2rem 0;
+}
 
-    margin-top: .75rem;
-
-    color: var(--milestone-color);
+.milestone-tool-card {
+    display: block;
+    padding: 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
     text-decoration: none;
-
-    font-size: .95rem;
-    font-weight: 700;
-
     transition:
-        color var(--transition-fast),
-        transform var(--transition-fast);
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
 }
 
-.review-intro-link:hover {
+.milestone-tool-card h2 {
+    margin: 0 0 .6rem;
     color: var(--milestone-color);
-    text-decoration: underline;
+    font-size: 1.35rem;
 }
 
-.review-intro-link:active {
-    transform: scale(.98);
+.milestone-tool-card p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.milestone-tool-card:hover {
+    border-color: var(--milestone-color);
+    box-shadow: var(--shadow-md);
+}
+
+.milestone-tool-card:focus-visible {
+    outline: 3px solid var(--milestone-color);
+    outline-offset: 4px;
 }
 
 .dimension-action-link {
@@ -406,6 +421,10 @@
 }
 
 @media (max-width: 640px) {
+    .milestone-tools {
+        grid-template-columns: 1fr;
+    }
+
     .dimension-actions {
         justify-content: space-between;
         align-items: center;

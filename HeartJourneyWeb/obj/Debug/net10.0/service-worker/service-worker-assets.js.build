@@ -1,25 +1,29 @@
 self.assetsManifest = {
-  "version": "Pi1ZKK+b",
+  "version": "Y+EQUUaH",
   "assets": [
     {
-      "hash": "sha256-E+Ir5NyuG+fKArkwBBOumy6uSiFj1c2cECOS0DeJ6Wg=",
+      "hash": "sha256-08zme/5regp0I2sgJWXaQyUj9gxHBtSAB6c/n1yRuxE=",
+      "url": ".well-known/assetlinks.json"
+    },
+    {
+      "hash": "sha256-MEYMOSib74Ur5efJDN/5vF3DsYrmxPcrDBppKmdmRKs=",
       "url": "HeartJourneyWeb.styles.css"
     },
     {
-      "hash": "sha256-UW3EuecUZo9vJlSzZPoiZfPHjRF67rh8NtiuLAaAYBQ=",
-      "url": "_framework/HeartJourney.Core.hchu2mq7qf.wasm"
+      "hash": "sha256-ypJWhvyeV3sVRDJr2RF1JIKZwovlI2RTK80PJQy/nto=",
+      "url": "_framework/HeartJourney.Core.6dfsms12x2.pdb"
     },
     {
-      "hash": "sha256-WwekMiWtwnekmHlBzXWsp+J+sXOfQ2n5QvHlX5/0CPI=",
-      "url": "_framework/HeartJourney.Core.pb43kvl0nj.pdb"
+      "hash": "sha256-P9k2yEYHnkXZIDIUhvJVAlcAvCP2N21nnNty9j+bmRs=",
+      "url": "_framework/HeartJourney.Core.h0vrxoz835.wasm"
     },
     {
-      "hash": "sha256-7k74oUiXRMG3mLZcDAZwU5PiLTG+cFpkI6ajnWAad9A=",
-      "url": "_framework/HeartJourneyWeb.aaun8olgye.pdb"
+      "hash": "sha256-ffzHTZrsdUvv/GqXJucAHFZm2HnuHa/JooxvEo4XT1g=",
+      "url": "_framework/HeartJourneyWeb.fdqkxkn9ke.wasm"
     },
     {
-      "hash": "sha256-jVTsPWYMrm0OY1rFzSHFwOChW7UM8f/3FlbvovInWBI=",
-      "url": "_framework/HeartJourneyWeb.xr6pui0453.wasm"
+      "hash": "sha256-UX13QuvUTivM9/eDc0NIgvPMbJSdU4Np0Xzvr6Dw6Yg=",
+      "url": "_framework/HeartJourneyWeb.zfjp056v5q.pdb"
     },
     {
       "hash": "sha256-TKbWsc5gCE+04slSkrqeNGTb7K8LiRW72Tm+1gzKxqU=",
@@ -50,8 +54,8 @@ self.assetsManifest = {
       "url": "_framework/Microsoft.CSharp.vc74ka0j2f.wasm"
     },
     {
-      "hash": "sha256-uci2zD6fL4ReH1fQNtYea6eaxPIY5IPd+b63HwPTYUQ=",
-      "url": "_framework/Microsoft.DotNet.HotReload.WebAssembly.Browser.h26gum5wpt.lib.module.js"
+      "hash": "sha256-l4MD+/8mJ0BHombuSCOEftcPBzhsoT51dShiKHjN5io=",
+      "url": "_framework/Microsoft.DotNet.HotReload.WebAssembly.Browser.jtn0bs7r11.lib.module.js"
     },
     {
       "hash": "sha256-4h6PnLdgeWYG1/NUCACgpWvb2CVzuIToHpz/KguhvGg=",
@@ -906,8 +910,8 @@ self.assetsManifest = {
       "url": "_framework/dotnet.runtime.zbexyp8zrs.js"
     },
     {
-      "hash": "sha256-nXuPm2LFRwmH/0355NumU0ab24DyO075His24hgU2Sc=",
-      "url": "_framework/dotnet.zsl0u2n2z8.js"
+      "hash": "sha256-PtEwjIioDCcyVa1ZN6Xu+vAtAnpm546dLTxP60uQEZc=",
+      "url": "_framework/dotnet.uo0nyrskb3.js"
     },
     {
       "hash": "sha256-SZLtQnRc0JkwqHab0VUVP7T3uBPSeYzxzDnpxPpUnHk=",
@@ -970,11 +974,11 @@ self.assetsManifest = {
       "url": "images/journey-recreated-logo.png"
     },
     {
-      "hash": "sha256-MO5zHJbEhlxRCKMMlspL3gF/QuSxm0XWBNC+Nu7MVk4=",
+      "hash": "sha256-DuiACPSbeFdsRa8HBQ4LuZgqWL79LZUW8As2Wo8fFLo=",
       "url": "index.html"
     },
     {
-      "hash": "sha256-23DHETws/5AQI9hCiDlKWplUFKM4/6JXPnp2Z5n44JY=",
+      "hash": "sha256-Tju3B6TlsjXq9MkOpnMx2o1slvChgA/F2QYJQJv++eI=",
       "url": "js/billing.js"
     },
     {

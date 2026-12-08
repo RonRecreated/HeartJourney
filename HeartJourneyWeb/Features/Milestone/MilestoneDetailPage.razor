@@ -65,9 +65,16 @@
             }
         </header>
 
-        <a class="review-intro-link" href="@($"/journeys/{JourneySlug}/milestones/{MilestoneSlug}/intro?review=true")">
-            Review Milestone Introduction
-        </a>
+        <section class="milestone-tools" aria-label="Milestone resources">
+            <a class="milestone-tool-card" href="@($"/journeys/{JourneySlug}/milestones/{MilestoneSlug}/intro?review=true")">
+                <h2>Review Intro</h2>
+                <p>Revisit this milestone’s introduction.</p>
+            </a>
+            <a class="milestone-tool-card" href="@($"/journeys/{JourneySlug}/milestones/{MilestoneSlug}/notes")">
+                <h2>Notes</h2>
+                <p>Capture thoughts and experiences from your journey.</p>
+            </a>
+        </section>
 
         <section class="guidance-grid">
             @if (_milestone.HealthyCharacteristics?.Count > 0)

@@ -113,6 +113,10 @@ build_metadata.AdditionalFiles.CssScope = b-rdjzjgjoxs
 build_metadata.AdditionalFiles.TargetPath = RmVhdHVyZXNcTWlsZXN0b25lXE1pbGVzdG9uZUludHJvUGFnZS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = b-7zzzn0obd8
 
+[D:/heart-journey/HeartJourneyWeb/Features/Milestone/MilestoneNotesPage.razor]
+build_metadata.AdditionalFiles.TargetPath = RmVhdHVyZXNcTWlsZXN0b25lXE1pbGVzdG9uZU5vdGVzUGFnZS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-yppxa0d2tw
+
 [D:/heart-journey/HeartJourneyWeb/Features/Onboarding/OnboardingPage.razor]
 build_metadata.AdditionalFiles.TargetPath = RmVhdHVyZXNcT25ib2FyZGluZ1xPbmJvYXJkaW5nUGFnZS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = b-dmn2v8ll5f
